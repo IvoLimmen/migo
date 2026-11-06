@@ -26,12 +26,7 @@ func findSettings() (*string, error) {
 	}
 }
 
-func findChangedFiles() []string {
-	output, err := exec.Command("git", "-c", "color.ui=never", "status", "-s").Output()
-	if err != nil {
-		log.Fatal(err)
-	}
-
+func makeChangedFiles(output string) []string {
 	var changed_files []string
 
 	for changed_file := range strings.Lines(string(output)) {
@@ -45,6 +40,15 @@ func findChangedFiles() []string {
 	}
 
 	return changed_files
+}
+
+func findChangedFiles() string {
+	output, err := exec.Command("git", "-c", "color.ui=never", "status", "-s").Output()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	return string(output)
 }
 
 func getArtifactName(file string) string {
@@ -81,7 +85,7 @@ func isModule(file string) bool {
 
 func main() {
 
-	changed_files := findChangedFiles()
+	changed_files := makeChangedFiles(findChangedFiles())
 
 	if len(changed_files) != 0 {
 
