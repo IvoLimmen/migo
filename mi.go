@@ -34,7 +34,9 @@ func makeChangedFiles(output string) []string {
 
 		for _, part := range parts {
 			if strings.Contains(part, "/") || strings.Contains(part, "\\") {
-				changed_files = append(changed_files, part)
+				if !strings.HasPrefix(part, "..") {
+					changed_files = append(changed_files, part)
+				}
 			}
 		}
 	}
@@ -43,7 +45,7 @@ func makeChangedFiles(output string) []string {
 }
 
 func findChangedFiles() string {
-	output, err := exec.Command("git", "-c", "color.ui=never", "status", "-s").Output()
+	output, err := exec.Command("git", "status", "-s").Output()
 	if err != nil {
 		log.Fatal(err)
 	}
